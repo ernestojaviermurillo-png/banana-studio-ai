@@ -1,5 +1,6 @@
-// Banana Studio AI · interfaz y enrutado (completo)
-import { RATIOS, estimate, explain, parseResponse, MAX_REFS } from './gemini.js';
+// Banana Studio AI · aplicación completa (9 pantallas)
+// Reemplaza la versión truncada de web/js/app.js.
+import { RATIOS, buildRequest, estimate, explain, parseResponse, MAX_REFS } from './gemini.js';
 import { LOOKS, NEUTRAL, adjustPixels, composePrompt } from './core.js';
 import { gallery, settings, uid, readImage, imageToCanvas, dataUrlToBase64 } from './store.js';
 import { cutout, fillBackground, warmUp } from './vision.js';
@@ -12,7 +13,7 @@ const api = {
   async call(kind, params, options = {}) {
     const s = state.settings; let body, headers, url;
     if (s.mode === 'server') { if (!s.serverUrl) throw new Error('Configura la dirección del servidor en Ajustes.'); url = `${s.serverUrl.replace(/\/$/, '')}/api/generate`; body = JSON.stringify({ kind, params }); headers = { 'content-type': 'application/json', 'x-app-token': s.token || '' }; }
-    else { if (!s.apiKey) throw new Error('Añade tu clave de Google en Ajustes o conecta un servidor propio.'); url = 'https://generativelanguage.googleapis.com/v1beta/interactions'; body = JSON.stringify(buildPayload(kind, params)); headers = { 'content-type': 'application/json', 'x-goog-api-key': s.apiKey }; }
+    else { if (!s.apiKey) throw new Error('Añade tu clave de Google en Ajustes o conecta un servidor propio.'); url = 'https://generativelanguage.googleapis.com/v1beta/interactions'; body = JSON.stringify(buildRequest(kind, params)); headers = { 'content-type': 'application/json', 'x-goog-api-key': s.apiKey }; }
     const res = await fetch(url, { method: 'POST', headers, body, signal: options.signal });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) throw Object.assign(new Error(s.mode === 'server' ? (json.error || explain(res.status, {})) : explain(res.status, json)), { status: res.status });
@@ -26,12 +27,6 @@ const api = {
   async record(kind, cost, label) { const log = await api.log(); log.unshift({ day: today(), at: Date.now(), kind, cost, label }); localStorage.setItem('bs-usage', JSON.stringify(log.slice(0, 500))); },
   async saveAsset(item) { await gallery.put({ id: uid(), created: Date.now(), ...item }); },
 };
-function buildPayload(kind, p = {}) {
-  const content = (prompt, images = []) => [...(images || []).map((i) => ({ type: 'image', mime_type: i.mime, data: i.data })), { type: 'text', text: prompt }];
-  if (kind === 'image') { const format = { type: 'image', mime_type: p.transparent ? 'image/png' : 'image/jpeg', image_size: p.size || '1K' }; if (p.ratio && p.ratio !== 'auto') format.aspect_ratio = p.ratio; if (p.transparent) format.background = 'transparent'; return { model: 'gemini-nano-banana-3', input: content(p.prompt, p.images), response_format: format, store: false }; }
-  if (kind === 'video') return { model: 'gemini-omni-1.2-flash', input: content(p.prompt, p.images), store: true, response_format: { type: 'video', delivery: 'uri', duration: `${p.seconds}s`, resolution: p.resolution || '720p', aspect_ratio: p.ratio || '9:16' } };
-  return { model: 'gemini-3.5-flash-lite', input: content(p.prompt), store: false };
-}
 async function fetchFile(fileId, s) {
   if (s.mode === 'server') { const base = s.serverUrl.replace(/\/$/, ''); for (let i = 0; i < 90; i++) { const r = await fetch(`${base}/api/files/${fileId}`, { headers: { 'x-app-token': s.token || '' } }); if (!r.ok) throw new Error(explain(r.status, await r.json().catch(() => ({})))); if ((await r.json()).state === 'ACTIVE') break; await sleep(3000); } const c = await fetch(`${base}/api/files/${fileId}/content`, { headers: { 'x-app-token': s.token || '' } }); if (!c.ok) throw new Error('No se pudo descargar el video.'); return c.blob(); }
   for (let i = 0; i < 90; i++) { const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/files/${fileId}?key=${encodeURIComponent(s.apiKey)}`); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(explain(r.status, j)); if (j.state === 'ACTIVE') break; if (j.state === 'FAILED') throw new Error('Google no pudo procesar el video.'); await sleep(3000); }
@@ -69,4 +64,27 @@ async function openItem(id) {
   const edit = $('[data-act=edit]', box); if (edit) edit.onclick = () => { closeSheet(); state.editorId = id; go('editor'); };
   const bg = $('[data-act=bg]', box); if (bg) bg.onclick = () => { closeSheet(); state.bg = { src: it.url, name: it.name || 'imagen' }; go('bg'); };
 }
-__TAIL__
+
+function renderPrompt() {
+  const f = state.promptFields || (state.promptFields = { subject: '', setting: '', style: 'Fotografía editorial', light: 'Luz natural suave', shot: '', mood: '', text: '', avoid: '' });
+  const opts = (list, cur) => list.map((x) => `<option${x === cur ? ' selected' : ''}>${x}</option>`).join('');
+  $('#view').innerHTML = head('Constructor de <em>prompts</em>', 'Combina escena, luz y encuadre y obtén un prompt listo para Nano Banana 3.') + `
+    <div class="grid"><form class="panel form" id="pf">
+      <div class="field"><label for="p-subject">Sujeto principal</label><input id="p-subject" type="text" value="${esc(f.subject)}" placeholder="Un reloj dorado de pulsera"></div>
+      <div class="field"><label for="p-setting">Escenario</label><input id="p-setting" type="text" value="${esc(f.setting)}" placeholder="Sobre mármol negro con reflejos"></div>
+      <div class="field"><label for="p-style">Estilo</label><select id="p-style">${opts(['Fotografía editorial', 'Fotografía publicitaria', 'Ilustración editorial', 'Cine nocturno', 'Acuarela', '3D minimalista', 'Anime'], f.style)}</select></div>
+      <div class="row"><div class="field"><label for="p-light">Iluminación</label><select id="p-light">${opts(['Luz natural suave', 'Hora dorada', 'Neón cian y magenta', 'Estudio difuso', 'Contraluz dramático', 'Luz de luna'], f.light)}</select></div>
+        <div class="field"><label for="p-shot">Encuadre</label><select id="p-shot">${opts(['', 'Primer plano macro', 'Plano medio', 'Plano general', 'Vista cenital', 'Angulo bajo'], f.shot)}</select></div></div>
+      <div class="field"><label for="p-mood">Atmósfera</label><input id="p-mood" type="text" value="${esc(f.mood)}" placeholder="Cálida y serena"></div>
+      <div class="field"><label for="p-text">Texto en la imagen (opcional)</label><input id="p-text" type="text" value="${esc(f.text)}" placeholder="BANANA STUDIO"></div>
+      <div class="field"><label for="p-avoid">Evitar</label><input id="p-avoid" type="text" value="${esc(f.avoid)}" placeholder="Marcas de agua, texto borroso"></div>
+    </form>
+    <section class="panel"><span class="lab">Prompt</span><textarea id="pout" rows="7" readonly style="margin:8px 0 12px"></textarea><div class="row"><button class="btn primary" id="pcopy">Copiar</button><button class="btn ghost" id="pcopyes">Pegar en Imágenes</button><button class="btn ghost" id="pcopyvid">Pegar en Video</button></div></section></div>`;
+  const fields = { subject: 'p-subject', setting: 'p-setting', style: 'p-style', light: 'p-light', shot: 'p-shot', mood: 'p-mood', text: 'p-text', avoid: 'p-avoid' };
+  const sync = () => { Object.entries(fields).forEach(([k, id]) => { f[k] = $(`#${id}`).value; }); $('#pout').value = composePrompt(f); };
+  Object.values(fields).forEach((id) => { $(`#${id}`).oninput = sync; }); sync();
+  $('#pcopy').onclick = async () => { if (await copy($('#pout').value)) toast('Prompt copiado'); else toast('No se pudo copiar', true); };
+  $('#pcopyes').onclick = () => { state.prefill = $('#pout').value; go('image'); };
+  $('#pcopyvid').onclick = () => { state.vPrompt = $('#pout').value; go('video'); };
+}
+__APP_HALF__
