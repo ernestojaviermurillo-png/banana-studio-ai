@@ -1,4 +1,5 @@
-// Banana Studio AI · interfaz y enrutado
+// Banana Studio AI · aplicación completa (9 pantallas)
+// Reemplaza la parte 1 truncada de web/js/app.js.
 import { RATIOS, buildRequest, estimate, explain, parseResponse, MAX_REFS } from './gemini.js';
 import { LOOKS, NEUTRAL, adjustPixels, composePrompt } from './core.js';
 import { gallery, settings, uid, readImage, imageToCanvas, dataUrlToBase64 } from './store.js';
@@ -86,4 +87,3 @@ function renderPrompt() {
   $('#pcopyes').onclick = () => { state.prefill = $('#pout').value; go('image'); };
   $('#pcopyvid').onclick = () => { state.vPrompt = $('#pout').value; go('video'); };
 }
-// ____PARTE_EDITOR____
