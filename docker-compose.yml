@@ -1,0 +1,14 @@
+services:
+  banana-studio:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file: .env
+    environment:
+      - PORT=8080
+      - DATA_DIR=/data
+    volumes:
+      - banana-data:/data
+    restart: unless-stopped
+volumes:
+  banana-data:

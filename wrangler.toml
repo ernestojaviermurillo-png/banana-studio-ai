@@ -1,0 +1,14 @@
+# Cloudflare Workers (plan gratuito). Para desplegar:
+#   npx wrangler deploy
+#   npx wrangler secret put GEMINI_API_KEY
+#   npx wrangler secret put APP_ACCESS_TOKEN
+name = "banana-studio-ai"
+main = "server/worker.js"
+compatibility_date = "2026-11-01"
+
+[observability]
+enabled = true
+
+# [vars]
+# DAILY_BUDGET_USD = "2"
+# ALLOWED_ORIGINS = "https://<usuario>.github.io,https://localhost"

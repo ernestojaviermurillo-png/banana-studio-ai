@@ -1,0 +1,12 @@
+{
+  "appId": "ai.bananastudio.app",
+  "appName": "Banana Studio AI",
+  "webDir": "dist",
+  "loggingBehavior": "production",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
