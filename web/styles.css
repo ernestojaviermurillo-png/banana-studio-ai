@@ -10,7 +10,6 @@ body { background: radial-gradient(900px 500px at 85% -10%, rgba(124, 92, 255, .
 a { color: var(--a); }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
-
 .layout { display: grid; grid-template-columns: 236px 1fr; min-height: 100dvh; }
 .side { position: sticky; top: 0; height: 100dvh; padding: 22px 14px; display: flex; flex-direction: column; gap: 16px; border-right: 1px solid var(--line); background: rgba(9, 10, 23, .7); backdrop-filter: blur(18px); overflow-y: auto; }
 .brand { display: flex; gap: 10px; align-items: center; text-decoration: none; color: var(--text); padding: 4px 8px 10px; }
@@ -24,7 +23,6 @@ nav { display: flex; flex-direction: column; gap: 4px; }
 .navbtn.on { background: linear-gradient(100deg, rgba(124, 92, 255, .3), rgba(46, 224, 197, .1)); color: #fff; box-shadow: inset 2px 0 0 var(--a); }
 .navbtn span.ic { width: 22px; text-align: center; font-size: 17px; }
 .ver { margin: auto 8px 0; color: #636a94; font-size: 12px; }
-
 main { padding: 26px clamp(14px, 3.4vw, 40px) 56px; max-width: 1400px; width: 100%; outline: none; }
 .head { margin-bottom: 18px; }
 .head h1 { margin: 0 0 4px; font-size: clamp(24px, 3.4vw, 34px); letter-spacing: -.02em; line-height: 1.12; }
@@ -51,7 +49,6 @@ input[type=file] { width: 100%; color: var(--muted); }
 .btn.block { width: 100%; }
 .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 h3 { margin: 18px 0 6px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 13px; }
 .card { border: 1px solid var(--line); border-radius: 15px; overflow: hidden; cursor: pointer; background: rgba(6, 7, 18, .6); text-align: left; padding: 0; position: relative; color: var(--text); display: flex; flex-direction: column; }
 .card:hover { border-color: var(--c); }
@@ -78,7 +75,6 @@ h3 { margin: 18px 0 6px; font-size: 12px; letter-spacing: .1em; text-transform: 
 .busy { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(8, 9, 18, .72); backdrop-filter: blur(6px); gap: 10px; text-align: center; padding: 16px; }
 .spin { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, .15); border-top-color: var(--a); animation: sp 1s linear infinite; margin: 0 auto 8px; }
 @keyframes sp { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } .btn { transition: none; } }
 #toasts { position: fixed; z-index: 50; left: 50%; transform: translateX(-50%); bottom: calc(18px + var(--safe)); display: flex; flex-direction: column; gap: 8px; width: min(92vw, 460px); pointer-events: none; }
 .toast { background: #1c2048; border: 1px solid var(--line); padding: 11px 15px; border-radius: 13px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); pointer-events: auto; }
 .toast.bad { border-color: var(--danger); }
@@ -94,7 +90,6 @@ h3 { margin: 18px 0 6px; font-size: 12px; letter-spacing: .1em; text-transform: 
 .stats small { color: var(--muted); }
 .steps { margin: 0; padding-left: 18px; color: var(--muted); }
 [hidden] { display: none !important; }
-
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; }
   .side { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; top: auto; height: auto; flex-direction: row; align-items: stretch; padding: 6px 6px calc(6px + var(--safe)); border-right: 0; border-top: 1px solid var(--line); background: rgba(9, 10, 23, .92); overflow-x: auto; overflow-y: hidden; }
