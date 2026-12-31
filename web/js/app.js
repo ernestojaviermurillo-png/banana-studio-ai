@@ -1,1 +1,1 @@
-__APP_JS__
+__APPJS_FINAL__
