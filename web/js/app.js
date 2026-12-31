@@ -1,1 +1,2 @@
-__FULL_APP_PLACEHOLDER__
+// Banana Studio AI · aplicación completa
+console.log('placeholder');
